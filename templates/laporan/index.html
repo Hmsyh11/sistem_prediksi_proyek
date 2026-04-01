@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Laporan & Analisis</h2>
+    
+    <div class="row mt-4">
+        <!-- Statistik Utama -->
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Proyek</h5>
+                    <h2>{{ total_proyek }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Tepat Waktu</h5>
+                    <h2>{{ tepat_waktu }}</h2>
+                    <small>{{ ((tepat_waktu / total_proyek * 100) if total_proyek > 0 else 0)|round(1) }}%</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Terlambat</h5>
+                    <h2>{{ terlambat }}</h2>
+                    <small>{{ ((terlambat / total_proyek * 100) if total_proyek > 0 else 0)|round(1) }}%</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Faktor Aktif</h5>
+                    <h2>{{ total_faktor|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tren Bulanan -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Tren Bulanan</h5>
+        </div>
+        <div class="card-body">
+            {% if tren_bulanan %}
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Bulan</th>
+                        <th>Total Proyek</th>
+                        <th>Terlambat</th>
+                        <th>% Terlambat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tren in tren_bulanan %}
+                    <tr>
+                        <td>{{ tren.bulan }}</td>
+                        <td>{{ tren.total }}</td>
+                        <td>{{ tren.terlambat }}</td>
+                        <td>{{ ((tren.terlambat / tren.total * 100) if tren.total > 0 else 0)|round(1) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-muted">Belum ada data tren</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Faktor Paling Berpengaruh -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Faktor Paling Berpengaruh</h5>
+        </div>
+        <div class="card-body">
+            {% if faktor_berpengaruh %}
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Faktor</th>
+                        <th>Jumlah Proyek Terlambat</th>
+                        <th>Rata-rata Nilai</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for faktor in faktor_berpengaruh %}
+                    <tr>
+                        <td>{{ faktor.nama_faktor }}</td>
+                        <td>{{ faktor.jumlah_proyek }}</td>
+                        <td>{{ faktor.rata_nilai|round(2) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-muted">Belum ada analisis faktor</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Tambah Proyek Baru</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="/proyek/tambah">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Proyek *</label>
+                            <input type="text" name="nama_proyek" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nilai Kontrak (Rp)</label>
+                            <input type="number" name="nilai_kontrak" class="form-control" step="1000000" min="0">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Durasi Rencana (hari)</label>
+                            <input type="number" name="durasi_rencana" class="form-control" min="1">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Durasi Realisasi (hari)</label>
+                            <input type="number" name="durasi_realisasi" class="form-control" min="1">
+                            <small class="text-muted">Kosongkan jika belum selesai</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Jumlah Tenaga Kerja</label>
+                            <input type="number" name="jumlah_tenaga_kerja" class="form-control" min="1">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Tipe Proyek</label>
+                            <select name="tipe_proyek" class="form-control" id="tipeProyekSelect">
+                                <option value="gedung">Gedung</option>
+                                <option value="jalan">Jalan</option>
+                                <option value="jembatan">Jembatan</option>
+                                <option value="instalasi">Instalasi</option>
+                                <option value="infrastruktur">Infrastruktur</option>
+                                <option value="lainnya">Lainnya...</option>
+                            </select>
+                            <input type="text" name="tipe_proyek_lainnya" 
+                                   class="form-control mt-2" 
+                                   id="tipeProyekLainnya"
+                                   placeholder="Ketik tipe proyek lainnya..."
+                                   style="display: none;">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Tingkat Kompleksitas</label>
+                            <select name="tingkat_kompleksitas" class="form-control">
+                                <option value="rendah">Rendah</option>
+                                <option value="sedang" selected>Sedang</option>
+                                <option value="tinggi">Tinggi</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-control">
+                                <option value="dalam_proses">Dalam Proses</option>
+                                <option value="tepat_waktu">Tepat Waktu</option>
+                                <option value="terlambat">Terlambat</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Simpan Proyek</button>
+                    <a href="/proyek" class="btn btn-secondary">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Show/hide input for "Lainnya" option
+document.getElementById('tipeProyekSelect').addEventListener('change', function() {
+    const lainnyaInput = document.getElementById('tipeProyekLainnya');
+    if (this.value === 'lainnya') {
+        lainnyaInput.style.display = 'block';
+        lainnyaInput.required = true;
+    } else {
+        lainnyaInput.style.display = 'none';
+        lainnyaInput.required = false;
+        lainnyaInput.value = '';
+    }
+});
+</script>
+{% endblock %}

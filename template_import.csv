@@ -1,0 +1,4 @@
+nama_proyek,nilai_kontrak,durasi_rencana,durasi_realisasi,jumlah_tenaga_kerja,tipe_proyek,tingkat_kompleksitas,status
+Proyek Gedung A,5000000000,180,190,50,gedung,tinggi,terlambat
+Proyek Jalan B,2000000000,90,85,30,jalan,sedang,tepat_waktu
+Proyek Jembatan C,3000000000,120,,25,jembatan,rendah,dalam_proses

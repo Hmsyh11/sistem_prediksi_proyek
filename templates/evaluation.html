@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi Model{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card bg-secondary">
+      <div class="card-header border-0">
+        Metrik Kinerja Random Forest
+      </div>
+      <div class="card-body">
+        {% if metrics %}
+        <table class="table table-sm table-dark mb-0">
+          <tbody>
+            <tr>
+              <th>Accuracy</th>
+              <td>{{ (metrics.accuracy * 100)|round(2) }}%</td>
+            </tr>
+            <tr>
+              <th>Precision (kelas terlambat)</th>
+              <td>{{ (metrics.precision_terlambat * 100)|round(2) }}%</td>
+            </tr>
+            <tr>
+              <th>Recall (kelas terlambat)</th>
+              <td>{{ (metrics.recall_terlambat * 100)|round(2) }}%</td>
+            </tr>
+            <tr>
+              <th>F1-Score (kelas terlambat)</th>
+              <td>{{ (metrics.f1_terlambat * 100)|round(2) }}%</td>
+            </tr>
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0">Belum ada model. Jalankan <code>train_model.py</code> terlebih dahulu.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card bg-secondary">
+      <div class="card-header border-0">
+        Confusion Matrix
+      </div>
+      <div class="card-body text-center">
+        <img src="{{ url_for('static', filename='img/confusion_matrix.png') }}"
+             alt="Confusion Matrix" class="img-fluid">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card bg-secondary">
+  <div class="card-header border-0">
+    Feature Importance
+  </div>
+  <div class="card-body text-center">
+    <img src="{{ url_for('static', filename='img/feature_importance.png') }}"
+         alt="Feature Importance" class="img-fluid">
+  </div>
+</div>
+{% endblock %}

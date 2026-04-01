@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Detail Proyek</h2>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>{{ proyek.nama_proyek }}</h4>
+            <p>Status: 
+                <span class="badge bg-{{ 'danger' if proyek.status == 'terlambat' else 'success' if proyek.status == 'tepat_waktu' else 'warning' }}">
+                    {{ proyek.status|default('dalam_proses')|replace('_', ' ')|title }}
+                </span>
+            </p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Informasi Dasar:</h6>
+                    <table class="table table-sm">
+                        <tr><td>Nilai Kontrak</td><td>Rp {{ "{:,.0f}".format(proyek.nilai_kontrak|default(0)) }}</td></tr>
+                        <tr><td>Durasi Rencana</td><td>{{ proyek.durasi_rencana|default('-') }} hari</td></tr>
+                        <tr><td>Durasi Realisasi</td><td>{{ proyek.durasi_realisasi|default('-') }} hari</td></tr>
+                        <tr><td>Jumlah Tenaga Kerja</td><td>{{ proyek.jumlah_tenaga_kerja|default('-') }} orang</td></tr>
+                        <tr><td>Tipe Proyek</td><td>{{ proyek.tipe_proyek|default('-')|title }}</td></tr>
+                    </table>
+                </div>
+                
+                <div class="col-md-6">
+                    <h6>Riwayat Prediksi:</h6>
+                    {% if riwayat_prediksi %}
+                        {% for pred in riwayat_prediksi %}
+                        <div class="card mb-2">
+                            <div class="card-body py-2">
+                                <small>
+                                    {{ pred.created_at|string|truncate(16, true, '') }} - 
+                                    <span class="badge bg-{{ 'danger' if pred.hasil_prediksi == 'berisiko_tinggi' else 'success' }}">
+                                        {{ pred.hasil_prediksi|replace('_', ' ')|title }}
+                                    </span>
+                                    ({{ pred.probabilitas|round(1) }}%)
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">Belum ada riwayat prediksi</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <a href="/proyek" class="btn btn-secondary">Kembali</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

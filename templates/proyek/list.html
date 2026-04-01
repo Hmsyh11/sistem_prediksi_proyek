@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Daftar Proyek</h2>
+    
+    <!-- Action Buttons -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            {# ✅ FIX: hapus <a href=" yang nyangkut #}
+            <a href="/proyek/tambah" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Tambah Proyek Manual
+            </a>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/proyek/export" class="btn btn-outline-secondary">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+        </div>
+    </div>
+    
+    <!-- Search & Import -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <form method="GET" action="/proyek" class="input-group">
+                        <input type="text" name="q" class="form-control" 
+                               placeholder="Cari nama proyek..." 
+                               value="{{ request.args.get('q', '') }}">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i> Cari
+                        </button>
+                        {% if request.args.get('q') %}
+                        <a href="/proyek" class="btn btn-outline-secondary">Reset</a>
+                        {% endif %}
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <form method="POST" action="/proyek/import" enctype="multipart/form-data" class="input-group">
+                        <input type="file" name="file" class="form-control" accept=".csv" required>
+                        <button type="submit" class="btn btn-outline-success">
+                            <i class="bi bi-upload"></i> Import CSV
+                        </button>
+                    </form>
+                    <small class="text-muted">Format: CSV dengan kolom: nama_proyek, nilai_kontrak, durasi_rencana, dll</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Projects Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Proyek</th>
+                            <th>Status</th>
+                            <th>Nilai Kontrak</th>
+                            <th>Durasi</th>
+                            <th>Tipe</th>
+                            <th>Pemilik</th>
+                            <th>Tanggal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if proyek_list %}
+                            {% for proyek in proyek_list %}
+                            <tr>
+                                <td>{{ proyek.id }}</td>
+                                <td>
+                                    <strong>{{ proyek.nama_proyek }}</strong>
+                                    {% if proyek.tingkat_kompleksitas == 'tinggi' %}
+                                    <span class="badge bg-warning ms-1">Tinggi</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if proyek.status == 'terlambat' else 'success' if proyek.status == 'tepat_waktu' else 'secondary' }}">
+                                        {{ proyek.status|default('proses')|replace('_', ' ')|title }}
+                                    </span>
+                                </td>
+
+                                {# ✅ FIX: NoneType format -> pakai (proyek.nilai_kontrak or 0) #}
+                                <td>Rp {{ "{:,.0f}".format(proyek.nilai_kontrak or 0) }}</td>
+
+                                <td>
+                                    <small>
+                                        R: {{ proyek.durasi_rencana|default('-') }}<br>
+                                        A: {{ proyek.durasi_realisasi|default('-') }}
+                                    </small>
+                                </td>
+                                <td>{{ proyek.tipe_proyek|default('-')|title }}</td>
+                                <td>{{ proyek.nama_lengkap|default(proyek.username)|truncate(15) }}</td>
+                                <td>{{ proyek.created_at|string|truncate(10, true, '') }}</td>
+                                <td>
+                                    <a href="/proyek/{{ proyek.id }}" class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if session.role == 'admin' or proyek.user_id == session.user_id %}
+                                    <a href="/proyek/edit/{{ proyek.id }}" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="9" class="text-center py-4">
+                                    <div class="text-muted">
+                                        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                        <p class="mt-2">Belum ada data proyek</p>
+                                        <a href="/proyek/tambah" class="btn btn-primary mt-2">Tambah Proyek Pertama</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if proyek_list %}
+            <div class="mt-3 text-muted">
+                Total: {{ proyek_list|length }} proyek
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Prediksi Proyek{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-6">
+  <div class="card bg-secondary prediction-card">
+      <div class="card-header border-0">
+        Input Data Proyek
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-2">
+            <label class="form-label">Nama Proyek</label>
+            <input type="text" name="nama_proyek" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Nilai Kontrak (Rp)</label>
+            <input type="number" name="nilai_kontrak" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Durasi Rencana (hari)</label>
+            <input type="number" name="durasi_rencana" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Jumlah Tenaga Kerja</label>
+            <input type="number" name="jumlah_tenaga_kerja" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Tipe Proyek</label>
+            <select name="tipe_proyek" class="form-select" required>
+              <option value="">-- Pilih --</option>
+              <option value="gedung">Gedung</option>
+              <option value="jalan">Jalan</option>
+              <option value="drainase">Drainase</option>
+              <option value="renovasi">Renovasi</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Jumlah Perubahan Desain (opsional)</label>
+            <input type="number" name="jumlah_perubahan_desain" class="form-control" value="0">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Tingkat Kompleksitas</label>
+            <select name="tingkat_kompleksitas" class="form-select">
+              <option value="rendah">Rendah</option>
+              <option value="sedang" selected>Sedang</option>
+              <option value="tinggi">Tinggi</option>
+            </select>
+          </div>
+          <button class="btn btn-warning">Prediksi</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card bg-secondary prediction-card">
+      <div class="card-header border-0">
+        Hasil Prediksi
+      </div>
+      <div class="card-body">
+        {% if not result %}
+        <p class="text-muted mb-0">Isi data proyek, kemudian tekan tombol Prediksi.</p>
+        {% elif result.error %}
+        <div class="alert alert-danger">{{ result.error }}</div>
+        {% else %}
+          {% if result.prediksi == "terlambat" %}
+            <span class="badge bg-danger mb-2">TERLAMBAT</span>
+          {% else %}
+            <span class="badge bg-success mb-2">TEPAT WAKTU</span>
+          {% endif %}
+          <p>Risiko terlambat: <strong>{{ result.proba_terlambat }}%</strong></p>
+          <p class="small">
+            {% if result.prediksi == "terlambat" %}
+              Proyek ini berisiko <strong>TerLambat</strong>, terutama bila durasi rencana panjang, tenaga kerja terbatas,
+              dan kompleksitas tinggi. Pertimbangkan penambahan tenaga kerja atau penyesuaian jadwal.
+            {% else %}
+              Model memprediksi proyek ini <strong>Tepat Waktu</strong> dengan risiko keterlambatan relatif rendah.
+              Tetap perlu monitoring berkala.
+            {% endif %}
+          </p>
+                    <hr>
+          <h6>Ringkasan Input</h6>
+          <ul class="small mb-0">
+            <li>Nama Proyek: {{ result.input.nama_proyek }}</li>
+            <li>Nilai Kontrak: Rp {{ "{:,.0f}".format(result.input.nilai_kontrak) }}</li>
+            <li>Durasi Rencana: {{ result.input.durasi_rencana }} hari</li>
+            <li>Jumlah Tenaga Kerja: {{ result.input.jumlah_tenaga_kerja }}</li>
+            <li>Tipe Proyek: {{ result.input.tipe_proyek|capitalize }}</li>
+            <li>Perubahan Desain: {{ result.input.jumlah_perubahan_desain }}</li>
+            <li>Kompleksitas: {{ result.input.tingkat_kompleksitas|capitalize }}</li>
+          </ul>
+
+          <!-- Form simpan ke Data Proyek -->
+          <form method="post" action="{{ url_for('project_save_from_prediction') }}" class="mt-3">
+            <input type="hidden" name="nama_proyek" value="{{ result.input.nama_proyek }}">
+            <input type="hidden" name="nilai_kontrak" value="{{ result.input.nilai_kontrak }}">
+            <input type="hidden" name="durasi_rencana" value="{{ result.input.durasi_rencana }}">
+            <input type="hidden" name="jumlah_tenaga_kerja" value="{{ result.input.jumlah_tenaga_kerja }}">
+            <input type="hidden" name="tipe_proyek" value="{{ result.input.tipe_proyek }}">
+            <input type="hidden" name="jumlah_perubahan_desain" value="{{ result.input.jumlah_perubahan_desain }}">
+            <input type="hidden" name="tingkat_kompleksitas" value="{{ result.input.tingkat_kompleksitas }}">
+            <!-- durasi_realisasi belum ada, biarkan NULL di DB -->
+            <input type="hidden" name="status" value="{{ result.prediksi }}">
+            <button class="btn btn-outline-warning btn-sm">
+              Simpan ke Data Proyek
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

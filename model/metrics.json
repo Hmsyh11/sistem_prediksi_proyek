@@ -1,0 +1,22 @@
+{
+  "accuracy": 1.0,
+  "precision_terlambat": 1.0,
+  "recall_terlambat": 1.0,
+  "f1_terlambat": 1.0,
+  "confusion_matrix": {
+    "labels": [
+      "tepat_waktu",
+      "terlambat"
+    ],
+    "matrix": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+nama_proyek,nilai_kontrak,durasi_rencana,durasi_realisasi,jumlah_tenaga_kerja,tipe_proyek,tingkat_kompleksitas,status
+Proyek Gedung Kantor,5000000000,180,190,50,gedung,tinggi,terlambat
+Proyek Jalan Tol,8000000000,240,,80,jalan,sedang,dalam_proses
+Proyek Rumah Tinggal,1200000000,90,85,15,gedung,rendah,tepat_waktu

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if project else 'Tambah' }} Proyek{% endblock %}
+{% block content %}
+<div class="card bg-secondary">
+  <div class="card-header border-0">
+    {{ 'Edit' if project else 'Tambah' }} Data Proyek
+  </div>
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Nama Proyek</label>
+          <input type="text" name="nama_proyek" class="form-control"
+                 value="{{ project.nama_proyek if project else '' }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Nilai Kontrak (Rp)</label>
+          <input type="number" name="nilai_kontrak" class="form-control"
+                 value="{{ project.nilai_kontrak if project else '' }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Tipe Proyek</label>
+          <select name="tipe_proyek" class="form-select" required>
+            {% set tipe = project.tipe_proyek if project else '' %}
+            <option value="gedung" {{ 'selected' if tipe=='gedung' }}>Gedung</option>
+            <option value="jalan" {{ 'selected' if tipe=='jalan' }}>Jalan</option>
+            <option value="drainase" {{ 'selected' if tipe=='drainase' }}>Drainase</option>
+            <option value="renovasi" {{ 'selected' if tipe=='renovasi' }}>Renovasi</option>
+            <option value="lainnya" {{ 'selected' if tipe=='lainnya' }}>Lainnya</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Durasi Rencana (hari)</label>
+          <input type="number" name="durasi_rencana" class="form-control"
+                 value="{{ project.durasi_rencana if project else '' }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Durasi Realisasi (hari)</label>
+          <input type="number" name="durasi_realisasi" class="form-control"
+                 value="{{ project.durasi_realisasi if project else '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Jumlah Tenaga Kerja</label>
+          <input type="number" name="jumlah_tenaga_kerja" class="form-control"
+                 value="{{ project.jumlah_tenaga_kerja if project else '' }}" required>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Jumlah Perubahan Desain</label>
+          <input type="number" name="jumlah_perubahan_desain" class="form-control"
+                 value="{{ project.jumlah_perubahan_desain if project else 0 }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Tingkat Kompleksitas</label>
+          {% set komp = project.tingkat_kompleksitas if project else 'sedang' %}
+          <select name="tingkat_kompleksitas" class="form-select">
+            <option value="rendah" {{ 'selected' if komp=='rendah' }}>Rendah</option>
+            <option value="sedang" {{ 'selected' if komp=='sedang' }}>Sedang</option>
+            <option value="tinggi" {{ 'selected' if komp=='tinggi' }}>Tinggi</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          {% set st = project.status if project else '' %}
+          <select name="status" class="form-select">
+            <option value="">(Belum diisi)</option>
+            <option value="tepat_waktu" {{ 'selected' if st=='tepat_waktu' }}>Tepat Waktu</option>
+            <option value="terlambat" {{ 'selected' if st=='terlambat' }}>Terlambat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <button class="btn btn-warning">Simpan</button>
+        <a href="{{ url_for('projects') }}" class="btn btn-outline-light">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

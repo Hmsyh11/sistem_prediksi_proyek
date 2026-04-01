@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Dashboard</h2>
+    <p class="text-muted">Selamat datang, <strong>{{ session.nama_lengkap or session.username }}</strong>!</p>
+    
+    <!-- Statistik Cards -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Proyek</h5>
+                    <h2>{{ total_proyek|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Tepat Waktu</h5>
+                    <h2>{{ total_tepat|default(0) }}</h2>
+                    <small>{{ pct_tepat|default(0)|round(1) }}%</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Terlambat</h5>
+                    <h2>{{ total_terlambat|default(0) }}</h2>
+                    <small>{{ pct_terlambat|default(0)|round(1) }}%</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Role</h5>
+                    <h4>{{ session.role|title }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/prediksi" class="btn btn-primary">
+                            <i class="bi bi-calculator"></i> Buat Prediksi Baru
+                        </a>
+                        <a href="/proyek/tambah" class="btn btn-success">
+                            <i class="bi bi-plus-circle"></i> Tambah Proyek Manual
+                        </a>
+                        <a href="/proyek" class="btn btn-secondary">
+                            <i class="bi bi-list"></i> Lihat Semua Proyek
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Proyek Terbaru</h5>
+                </div>
+                <div class="card-body">
+                    {% if proyek_terbaru and proyek_terbaru|length > 0 %}
+                        <div class="list-group">
+                            {% for proyek in proyek_terbaru[:5] %}
+                            <a href="/proyek/{{ proyek.id }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ proyek.nama_proyek|truncate(30) }}</h6>
+                                    <small>{{ proyek.created_at|string|truncate(10, true, '') }}</small>
+                                </div>
+                                <small>
+                                    Status: 
+                                    <span class="badge bg-{{ 'danger' if proyek.status == 'terlambat' else 'success' if proyek.status == 'tepat_waktu' else 'warning' }}">
+                                        {{ proyek.status|replace('_', ' ')|title }}
+                                    </span>
+                                </small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Belum ada data proyek</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Only Section -->
+    {% if session.role == 'admin' %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Admin Panel</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <a href="/admin/faktor" class="btn btn-warning w-100 mb-2">
+                                <i class="bi bi-sliders"></i> Kelola Faktor
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/admin/users" class="btn btn-info w-100 mb-2">
+                                <i class="bi bi-people"></i> Kelola User
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/laporan" class="btn btn-secondary w-100 mb-2">
+                                <i class="bi bi-graph-up"></i> Laporan
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ 'Edit' if faktor else 'Tambah' }} Faktor</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin_faktor_edit', faktor_id=faktor.id) if faktor else url_for('admin_faktor_tambah') }}">
+                <div class="mb-3">
+                    <label class="form-label">Nama Faktor</label>
+                    <input type="text" name="nama_faktor" 
+                           class="form-control" 
+                           value="{{ faktor.nama_faktor if faktor else '' }}" 
+                           required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Deskripsi</label>
+                    <textarea name="deskripsi" class="form-control" rows="2">{{ faktor.deskripsi if faktor else '' }}</textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Tipe</label>
+                            <select name="tipe" class="form-control" required>
+                                <option value="numerik" {{ 'selected' if faktor and faktor.tipe == 'numerik' else '' }}>Numerik</option>
+                                <option value="kategorikal" {{ 'selected' if faktor and faktor.tipe == 'kategorikal' else '' }}>Kategorikal</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Bobot</label>
+                            <input type="number" name="bobot" 
+                                   class="form-control" 
+                                   step="0.1"
+                                   value="{{ faktor.bobot if faktor else 1.0 }}" 
+                                   required>
+                            <small class="text-muted">Semakin tinggi bobot, semakin berpengaruh terhadap prediksi</small>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if faktor %}
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="is_active" 
+                           class="form-check-input" 
+                           id="is_active"
+                           {{ 'checked' if faktor.is_active else '' }}>
+                    <label class="form-check-label" for="is_active">Aktif</label>
+                </div>
+                {% endif %}
+                
+                <button type="submit" class="btn btn-primary">Simpan</button>
+                <a href="/admin/faktor" class="btn btn-secondary">Kembali</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

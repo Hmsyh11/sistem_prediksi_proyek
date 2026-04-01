@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Data Proyek{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">Data Proyek Historis</h5>
+
+  <!-- FORM SEARCH DI SAMPING JUDUL -->
+  <form action="{{ url_for('projects') }}" method="get" class="d-flex" style="max-width: 320px;">
+    <input type="text"
+           name="q"
+           value="{{ q or '' }}"
+           class="form-control form-control-sm me-2"
+           placeholder="Cari nama / tipe / nilai proyek">
+    <button class="btn btn-sm btn-outline-light">Cari</button>
+  </form>
+</div>
+
+<!-- BARIS KEDUA: import / export / tambah -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="text-muted small">
+    {% if q %}
+      Hasil pencarian untuk: <strong>{{ q }}</strong>
+    {% else %}
+      Menampilkan semua data proyek.
+    {% endif %}
+  </div>
+  <div>
+    <form action="{{ url_for('project_import') }}" method="post" enctype="multipart/form-data" class="d-inline">
+      <input type="file" name="file" accept=".csv"
+             class="form-control form-control-sm d-inline-block"
+             style="width:220px">
+      <button class="btn btn-sm btn-outline-light">Import CSV</button>
+    </form>
+    <a href="{{ url_for('project_export') }}" class="btn btn-sm btn-outline-warning">Export CSV</a>
+    <a href="{{ url_for('project_add') }}" class="btn btn-sm btn-warning">Tambah Proyek</a>
+  </div>
+</div>
+
+
+<div class="card bg-secondary">
+  <div class="card-body table-responsive">
+    {% if projects %}
+    <table class="table table-sm table-dark align-middle">
+      <thead>
+        <tr>
+          <th>Nama Proyek</th>
+          <th>Kontrak</th>
+          <th>Durasi Rencana</th>
+          <th>Durasi Realisasi</th>
+          <th>Tenaga Kerja</th>
+          <th>Tipe</th>
+          <th>Status</th>
+          <th style="width:120px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+        <tr>
+          <td>{{ p.nama_proyek }}</td>
+          <td>Rp {{ "{:,.0f}".format(p.nilai_kontrak) }}</td>
+          <td>{{ p.durasi_rencana }}</td>
+          <td>{{ p.durasi_realisasi }}</td>
+          <td>{{ p.jumlah_tenaga_kerja }}</td>
+          <td>{{ p.tipe_proyek|capitalize }}</td>
+          <td>
+            {% if p.status == "terlambat" %}
+            <span class="badge bg-danger">Terlambat</span>
+            {% elif p.status == "tepat_waktu" %}
+            <span class="badge bg-success">Tepat Waktu</span>
+            {% else %}
+            <span class="badge bg-secondary">-</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('project_edit', project_id=p.id) }}" class="btn btn-sm btn-outline-light">Edit</a>
+            <a href="{{ url_for('project_delete', project_id=p.id) }}" class="btn btn-sm btn-outline-danger"
+               onclick="return confirm('Hapus data ini?')">Hapus</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted mb-0">Belum ada data proyek.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
